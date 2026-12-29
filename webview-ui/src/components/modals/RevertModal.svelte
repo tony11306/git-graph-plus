@@ -10,14 +10,14 @@
   import { defaultsStore } from '../../lib/stores/defaults.svelte';
 
   interface Props {
-    /** The commit to revert, shown in the list under the card (like Cherry-pick). */
-    commit: CommitListItem;
+    /** Commits to revert, newest→oldest (the order git undoes them), listed under the card (like Cherry-pick). */
+    commits: CommitListItem[];
     branch: string;
     onClose: () => void;
     onRevert: (options: { noCommit: boolean; pushAfter: boolean }) => void;
   }
 
-  let { commit, branch, onClose, onRevert }: Props = $props();
+  let { commits, branch, onClose, onRevert }: Props = $props();
   let noCommit = $state(defaultsStore.current.revert.noCommit);
   let pushAfter = $state(defaultsStore.current.revert.pushAfter);
   let revertBtn: HTMLButtonElement | undefined = $state();
@@ -25,19 +25,22 @@
 
   onMount(() => {
     revertBtn?.focus();
+    // shortcut: several commits get no prediction, add a sequential one like predictCherryPickConflicts if it is missed.
+    if (commits.length > 1) return;
+    const [commit] = commits;
     return predictConflicts(requestId => ({ type: 'predictConflicts', payload: { ours: 'HEAD', theirs: commit.hash + '^', mergeBase: commit.hash, requestId } }), p => { conflictPrediction = p; });
   });
 </script>
 
 <Modal title={t('revert.title')} {onClose} wide>
-  <p class="modal-desc">{t('revert.desc')}</p>
+  <p class="modal-desc">{commits.length > 1 ? t('revert.descMultiple') : t('revert.desc')}</p>
   <div class="modal-context-card">
     <!-- Same card as Cherry-pick: the count here, the SHA in the list below. -->
-    <span class="modal-pill modal-pill--danger"><i class="codicon codicon-git-commit"></i><span class="modal-pill-text">{t('common.commitCountOne')}</span></span>
+    <span class="modal-pill modal-pill--danger"><i class="codicon codicon-git-commit"></i><span class="modal-pill-text">{commits.length === 1 ? t('common.commitCountOne') : t('common.commitCount', { count: String(commits.length) })}</span></span>
     <i class="codicon codicon-arrow-right modal-arrow"></i>
     <span use:tooltip={ifCut(branch)} class="modal-pill modal-pill--target"><i class="codicon codicon-git-branch"></i><span class="modal-pill-text">{branch}</span></span>
   </div>
-  <CommitList commits={[commit]} label={t('revert.commits')} />
+  <CommitList {commits} label={t('revert.commits')} />
   <div class="modal-form-group">
     <label class="modal-checkbox">
       <input type="checkbox" bind:checked={noCommit} />
@@ -53,7 +56,9 @@
     </div>
   {/if}
   <div class="form-actions">
-    <ConflictStatus prediction={conflictPrediction} operation="revert" />
+    {#if commits.length === 1}
+      <ConflictStatus prediction={conflictPrediction} operation="revert" />
+    {/if}
     <button onclick={onClose}>{t('common.cancel')}</button>
     <button class="primary" bind:this={revertBtn} onclick={() => onRevert({ noCommit, pushAfter: !noCommit && pushAfter })}>{t('revert.revert')}</button>
   </div>

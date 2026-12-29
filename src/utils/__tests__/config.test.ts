@@ -15,7 +15,7 @@ vi.mock('vscode', () => ({
   },
 }));
 
-import { readTimeoutMs, readInitialCommitCount, readAutoLoadHistory, readCommitDetailsDefaultTab, readCommitDetailsLayout, readGraphStyle, readAvatarMode, readDateFormat, readAutoRefresh, readGraphSortOrder, readEditorTabSize, readModalDefaults } from '../config';
+import { readTimeoutMs, readInitialCommitCount, readAutoLoadHistory, readCommitDetailsDefaultTab, readCommitDetailsLayout, readGraphLocation, readGraphStyle, readAvatarMode, readDateFormat, readAutoRefresh, readGraphSortOrder, readEditorTabSize, readModalDefaults } from '../config';
 
 beforeEach(() => { h.values = {}; });
 
@@ -51,7 +51,9 @@ describe('choice and on/off settings', () => {
     expect(readEach('commitDetails.defaultTab', readCommitDetailsDefaultTab, [undefined, 'changes', 'diff']))
       .toEqual(['commit', 'changes', 'commit']);
     expect(readEach('commitDetails.layout', readCommitDetailsLayout, [undefined, 'combined', 'split']))
-      .toEqual(['tabs', 'combined', 'tabs']);
+      .toEqual(['combined', 'combined', 'combined']);
+    expect(readEach('commitDetails.layout', readCommitDetailsLayout, ['tabs'])).toEqual(['tabs']);
+    expect(readEach('location', readGraphLocation, [undefined, 'editor', 'window'])).toEqual(['panel', 'editor', 'panel']);
     expect(readEach('graphSortOrder', readGraphSortOrder, [undefined, 'date', 'author-date', 'bogus']))
       .toEqual(['topological', 'date', 'author-date', 'topological']);
     expect(readEach('autoLoadHistory', readAutoLoadHistory, [undefined, true, false, 'no']))

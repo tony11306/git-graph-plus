@@ -241,6 +241,7 @@ export const ko: Record<I18nKey, string> = {
   // Multi-select (squash / cherry-pick selected commits)
   'graph.squashCommits': 'Commit {count}개 Squash',
   'graph.cherryPickCommits': 'Commit {count}개 Cherry-pick',
+  'graph.revertCommits': 'Commit {count}개 Revert',
   'graph.interactiveRebaseSelection': 'Commit {count}개 Interactive Rebase',
   'rebaseTarget.title': 'Checkout',
   'rebaseTarget.desc': '이 commit들이 현재 브랜치에 없어, rebase 전에 해당 브랜치로 checkout해야 합니다.',
@@ -445,6 +446,7 @@ export const ko: Record<I18nKey, string> = {
   'revert.title': 'Commit Revert',
   'revert.commits': 'Revert될 commit',
   'revert.desc': '선택한 commit의 변경 사항을 되돌리는 새 commit을 생성합니다.',
+  'revert.descMultiple': '선택한 commit들의 변경 사항을 최신 commit부터 되돌리는 새 commit을 생성합니다.',
   'revert.noCommit': 'Commit 없이 변경 사항만 적용',
   'revert.pushAfter': 'Revert 후 브랜치 push',
   'revert.checkingConflicts': 'Revert 충돌 확인 중',

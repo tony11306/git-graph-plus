@@ -132,6 +132,8 @@ export function vscodeMock() {
       getConfiguration: (section?: string) => ({
         get: (k: string, d?: unknown) => {
           const key = section && section !== 'gitGraphPlus' ? `${section}.${k}` : k;
+          // These tests look at the editor tab; the view has graph-view.test.ts.
+          if (key === 'location') return H.config.location ?? 'editor';
           return key in H.config ? H.config[key] : d;
         },
         inspect: (k: string) => H.configScopes[k] ?? {},

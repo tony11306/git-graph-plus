@@ -191,6 +191,30 @@ describe('MainPanel stale answers and leftovers', () => {
   });
 });
 
+describe('MainPanel in the bottom panel (gitGraphPlus.location)', () => {
+  it('opens by showing the view, which then shows the repo asked for', async () => {
+    const vscode = await import('vscode');
+    (MainPanel.currentPanel as unknown as { dispose: () => void }).dispose();
+    H.config = { location: 'panel' };
+    vi.mocked(vscode.window.createWebviewPanel).mockClear();
+
+    MainPanel.createOrShow(extUri, '/other');
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith('gitGraphPlus.panelGraph.focus');
+    expect(vscode.window.createWebviewPanel).not.toHaveBeenCalled();
+    expect(MainPanel.currentPanel).toBeUndefined();
+
+    const host = vscode.window.createWebviewPanel('', '', 1);
+    MainPanel.showInView(host, extUri, '/repo');
+    expect(MainPanel.currentPanel!.repoPath).toBe('/other');
+
+    // Opened by the user later on: the repo the sidebar shows. The graph before it goes.
+    const before = MainPanel.currentPanel!;
+    MainPanel.showInView(host, extUri, '/repo');
+    expect(before.disposed).toBe(true);
+    expect(MainPanel.currentPanel!.repoPath).toBe('/repo');
+  });
+});
+
 describe('MainPanel.showModalWithPanel (sidebar commands)', () => {
   const closePanel = () => {
     (MainPanel.currentPanel as unknown as { dispose?: () => void } | undefined)?.dispose?.();

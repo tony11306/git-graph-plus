@@ -5,7 +5,7 @@ import { defaultsStore } from '../../../lib/stores/defaults.svelte';
 import { postFromHost } from '../../../__tests__/host-reply';
 
 const baseProps = {
-  commit: { hash: 'abcdef1234567890', abbreviatedHash: 'abcdef1', subject: '' },
+  commits: [{ hash: 'abcdef1234567890', abbreviatedHash: 'abcdef1', subject: '' }],
   branch: 'main',
   onClose: vi.fn(),
   onRevert: vi.fn(),
@@ -30,7 +30,7 @@ describe('RevertModal — payload', () => {
   });
 
   it('renders "1 commit" and the branch in the context card, and the commit in the list', () => {
-    const { container } = render(RevertModal, { ...baseProps, commit: { ...baseProps.commit, subject: 'Fix login redirect' } });
+    const { container } = render(RevertModal, { ...baseProps, commits: [{ ...baseProps.commits[0], subject: 'Fix login redirect' }] });
     expect(container.querySelector('.commit-list-hash')!.textContent).toBe('abcdef1');
     expect(container.querySelector('.commit-list-subject')!.textContent).toBe('Fix login redirect');
     const text = container.querySelector('.modal-context-card')?.textContent ?? '';
@@ -41,6 +41,16 @@ describe('RevertModal — payload', () => {
 });
 
 describe('RevertModal — conflict prediction', () => {
+  it('lists several commits in the order given, without a prediction for them', () => {
+    globalThis.__postedMessages = [];
+    const commits = ['bbbbbbb', 'aaaaaaa'].map(hash => ({ hash, abbreviatedHash: hash, subject: '' }));
+    const { container } = render(RevertModal, { ...baseProps, commits });
+    expect([...container.querySelectorAll('.commit-list-hash')].map(e => e.textContent)).toEqual(['bbbbbbb', 'aaaaaaa']);
+    expect(container.querySelector('.modal-context-card')?.textContent).toContain('2 commits');
+    expect(globalThis.__postedMessages).toEqual([]);
+    expect(container.querySelector('.modal-status')).toBeNull();
+  });
+
   it('posts a predictConflicts request on mount', () => {
     globalThis.__postedMessages = [];
     render(RevertModal, baseProps);

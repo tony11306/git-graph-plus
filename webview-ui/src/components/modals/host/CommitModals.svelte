@@ -98,13 +98,18 @@
 
 {#if modalStore.revert.show}
   <RevertModal
-    commit={commitRow(modalStore.revert.hash)}
+    commits={modalStore.revert.commits.map(commitRow)}
     branch={branchStore.currentBranchLabel}
     onClose={() => { modalStore.closeRevert(); }}
     onRevert={({ noCommit, pushAfter }) => {
-      const commit = modalStore.revert.hash;
+      const commits = [...modalStore.revert.commits];
       modalStore.closeRevert();
-      vscode.postMessage({ type: 'revert', payload: { commit, noCommit, pushAfter } });
+      if (commits.length > 1) {
+        uiStore.exitMultiSelect();
+        vscode.postMessage({ type: 'revert', payload: { commit: commits[0], commits, noCommit, pushAfter } });
+      } else {
+        vscode.postMessage({ type: 'revert', payload: { commit: commits[0], noCommit, pushAfter } });
+      }
     }}
   />
 {/if}

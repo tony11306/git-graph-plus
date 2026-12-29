@@ -10,7 +10,7 @@ const byKey = new Map(settings.map(s => [s.key, s]));
 
 describe('createSettings', () => {
   it('offers every setting of the extension, and the plugin\'s own', () => {
-    const own = pkg.contributes.configuration.flatMap(group => Object.keys(group.properties)).map(key => key.replace('gitGraphPlus.', ''));
+    const own = pkg.contributes.configuration.flatMap(group => Object.keys(group.properties)).map(key => key.replace('gitGraphPlus.', '')).filter(key => key !== 'location');
     expect([...byKey.keys()].sort()).toEqual([...own, ...ownSettings.map(({ key }) => key)].sort());
     expect(settings.length).toBeLessThanOrEqual(64);
   });

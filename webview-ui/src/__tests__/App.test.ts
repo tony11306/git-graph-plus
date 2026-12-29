@@ -76,7 +76,7 @@ describe('App — message handling', () => {
     const { container } = render(App);
     await waitFor(() => expect(container.querySelector('.graph-area')).not.toBeNull());
     expect(container.querySelector('.bottom-area')).toBeNull();
-    expect(container.querySelector('.resize-handle-h')).toBeNull();
+    expect(container.querySelector('.resize-handle-v')).toBeNull();
   });
 
   it('shows the graph instead of a blank fullscreen pane when the selected commit is not loaded (issue #74)', async () => {
@@ -506,18 +506,18 @@ describe('App — bottom panel resize handle', () => {
       subject: 'fix', body: '', parents: [], refs: [],
     }];
     const { container } = render(App);
-    await waitUntil(() => container.querySelector('.resize-handle-h'));
-    const handle = container.querySelector<HTMLDivElement>('.resize-handle-h')!;
+    await waitUntil(() => container.querySelector('.resize-handle-v'));
+    const handle = container.querySelector<HTMLDivElement>('.resize-handle-v')!;
     const startRatio = uiStore.bottomPanelRatio;
-    await fireEvent.mouseDown(handle, { clientY: 500 });
-    // Move up → bottom panel ratio increases.
-    await fireEvent.mouseMove(window, { clientY: 400, buttons: 1 });
+    await fireEvent.mouseDown(handle, { clientX: 500 });
+    // Move left → the details get wider.
+    await fireEvent.mouseMove(window, { clientX: 400, buttons: 1 });
     expect(uiStore.bottomPanelRatio).toBeGreaterThan(startRatio);
     await fireEvent.mouseUp(window);
 
     // The keyboard moves it too, and the graph's selection stays.
     const dragged = uiStore.bottomPanelRatio;
-    await fireEvent.keyDown(handle, { key: 'ArrowDown' });
+    await fireEvent.keyDown(handle, { key: 'ArrowRight' });
     expect(uiStore.bottomPanelRatio).toBeLessThan(dragged);
     expect(handle.getAttribute('aria-valuenow')).toBe(String(Math.round(uiStore.bottomPanelRatio * 100)));
     expect(uiStore.selectedCommitHash).toBe('h1');

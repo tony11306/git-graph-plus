@@ -119,20 +119,22 @@ export class GitCommits {
     await this.git.exec(args);
   }
 
-  async revert(hash: string, options?: { noCommit?: boolean }): Promise<void> {
-    this.git.assertSafeRef(hash, 'revert');
+  async revert(hashes: string | string[], options?: { noCommit?: boolean }): Promise<void> {
+    const list = Array.isArray(hashes) ? hashes : [hashes];
+    for (const hash of list) this.git.assertSafeRef(hash, 'revert');
     const args = ['revert'];
     if (options?.noCommit) {
       args.push('--no-commit');
     }
     // `git revert` refuses merge commits unless a mainline is chosen. Undoing
     // the merge relative to its first parent is the standard semantics (the
-    // same parent the conflict predictor and merge diffs use). Non-merge
-    // commits must not get -m: git rejects a mainline on them.
-    if (await this.anyMergeCommit([hash])) {
+    // same parent the conflict predictor and merge diffs use). As for
+    // cherry-pick, git takes `-m 1` for the other commits of a mixed list too.
+    if (await this.anyMergeCommit(list)) {
       args.push('-m', '1');
     }
-    args.push(hash);
+    // git reverts the listed commits in order, so callers pass them newest→oldest.
+    args.push(...list);
     await this.git.exec(args);
   }
 

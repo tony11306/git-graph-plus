@@ -10,6 +10,16 @@ Git Graph Plus is a VS Code extension that provides a full-featured Git GUI: com
 
 Staging, committing and inline blame are intentionally left to VS Code's built-in Source Control; Git Graph+ focuses on everything else.
 
+## This fork
+
+A fork of [the0807/git-graph-plus](https://github.com/the0807/git-graph-plus), published as `tony11306.git-graph-plus-custom`. Keep its differences small, so upstream releases merge easily:
+
+- `gitGraphPlus.location`: the graph opens in the bottom panel (`panels/graph-view.ts`, `MainPanel.showInView`) or an editor tab. `MainPanel` takes either as a `GraphHost`. Not a setting in Orca, which takes 64 at most.
+- The commit details sit to the right of the graph (`.graph-split` in `App.svelte`). `BottomPanel`, `.bottom-area` and `bottomPanelRatio` keep upstream's names, though the ratio is of the width.
+- `gitGraphPlus.commitDetails.layout` is `combined` by default, and then applies to comparisons too: a click opens the diff in the editor and keeps the focus in the graph.
+- Two selected commits show their combined changes, as three or more do (`lib/compare-selection.ts`).
+- Several selected commits can be reverted at once (`RevertModal` and the `revert` message take a list).
+
 ## Commands
 
 ```bash

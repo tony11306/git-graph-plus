@@ -28,6 +28,7 @@ function ctx(over: Partial<MultiSelectMenuContext> = {}): MultiSelectMenuContext
     currentBranchCommits: new Set(),
     openSquash: vi.fn(),
     openCherryPick: vi.fn(),
+    openRevert: vi.fn(),
     startSelectionRebase: vi.fn(),
     ...over,
   };
@@ -90,6 +91,16 @@ describe('buildMultiSelectMenu', () => {
   it('offers no cherry-pick when a selected commit is already on HEAD', () => {
     uiStore.selectedCommitHashes = ['c3333333', 'c2222222'];
     expect(labels(buildMultiSelectMenu(ctx({ currentBranchCommits: new Set(['c2222222']) })))).not.toContain('Cherry-pick 2 commits');
+  });
+
+  it('reverts newest first, only when all selected commits are on HEAD', () => {
+    uiStore.selectedCommitHashes = ['c1111111', 'c3333333'];
+    const openRevert = vi.fn();
+    const displayCommits = [commit('UNCOMMITTED', []), C3, C2, C1, C0];
+    const onHead = new Set(['c3333333', 'c2222222', 'c1111111', 'c0000000']);
+    click(buildMultiSelectMenu(ctx({ displayCommits, currentBranchCommits: onHead, openRevert })), 'Revert 2 commits');
+    expect(openRevert).toHaveBeenCalledWith(['c3333333', 'c1111111']);
+    expect(labels(buildMultiSelectMenu(ctx({ currentBranchCommits: new Set(['c1111111']) })))).not.toContain('Revert 2 commits');
   });
 
   it('toggles the changes panel and cancels the selection', () => {

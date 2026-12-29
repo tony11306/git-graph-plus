@@ -247,6 +247,11 @@ describe('a new commit at HEAD', () => {
     expect(h.ctxMocks.refreshAll.mock.calls).toEqual([TINT, TINT, TINT, TINT, TINT]);
   });
 
+  it('reverts a selection of commits in the order given', async () => {
+    await send({ type: 'revert', payload: { commit: 'c3', commits: ['c3', 'c2'] } });
+    expect(h.git.revert).toHaveBeenCalledWith(['c3', 'c2'], { noCommit: undefined });
+  });
+
   it('is not claimed when none was made', async () => {
     await send({ type: 'cherryPick', payload: { commit: 'abc1234', noCommit: true } });
     await send({ type: 'revert', payload: { commit: 'abc1234', noCommit: true } });

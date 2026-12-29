@@ -241,6 +241,7 @@ export const zh: Record<I18nKey, string> = {
   // Multi-select (squash / cherry-pick selected commits)
   'graph.squashCommits': 'Squash {count} 个 commit',
   'graph.cherryPickCommits': 'Cherry-pick {count} 个 commit',
+  'graph.revertCommits': 'Revert {count} 个 commit',
   'graph.interactiveRebaseSelection': 'Interactive Rebase {count} 个 commit',
   'rebaseTarget.title': 'Checkout',
   'rebaseTarget.desc': '这些 commit 不在当前分支上，需要在 rebase 前 checkout 该分支。',
@@ -445,6 +446,7 @@ export const zh: Record<I18nKey, string> = {
   'revert.title': 'Revert commit',
   'revert.commits': '将 revert 的 commit',
   'revert.desc': '创建一个新 commit，用于撤销选定 commit 的更改。',
+  'revert.descMultiple': '创建新 commit，从最新的开始撤销所选 commit 的更改。',
   'revert.noCommit': '应用更改但不 commit',
   'revert.pushAfter': 'Revert 后 push 分支',
   'revert.checkingConflicts': '正在检查 Revert 冲突',

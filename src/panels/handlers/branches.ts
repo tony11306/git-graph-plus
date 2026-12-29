@@ -310,14 +310,18 @@ export const branchesHandlers = {
   },
 
   revert: async (ctx, message) => {
-    await ctx.gitService.revert(message.payload.commit, { noCommit: message.payload.noCommit });
+    // `commits` (newest→oldest) carries a multi-commit selection.
+    const reverts = message.payload.commits ?? [message.payload.commit];
+    await ctx.gitService.revert(reverts, { noCommit: message.payload.noCommit });
     // Optional follow-up push (only meaningful when a commit was created).
     // A revert adds a new commit, so the push needs no force.
     const pushOutcome = message.payload.pushAfter && !message.payload.noCommit
       ? await pushAfter(ctx, 'pushAfterRevertFailed')
       : null;
     ctx.postOperationComplete('revert');
-    const reverted = await ctx.abbrev(message.payload.commit);
+    const reverted = reverts.length > 1
+      ? t('nCommits', String(reverts.length))
+      : await ctx.abbrev(reverts[0]);
     announceWithPush(pushOutcome, { done: t('reverted', reverted), pushed: t('revertedAndPushed', reverted) });
     await ctx.refreshAll('full', message.payload.noCommit ? {} : { showHead: 'tint' });
   },

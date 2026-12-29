@@ -5,7 +5,7 @@
   import { BOTTOM_PANEL_MAX_RATIO, BOTTOM_PANEL_MIN_RATIO, uiStore } from '../../lib/stores/ui.svelte';
   import { trackDrag } from '../../lib/utils/drag';
 
-  // Between the graph and the details panel below it.
+  // Between the graph and the details panel to its right.
 
   /** Whether a drag is in progress. */
   let { resizing = $bindable() }: { resizing: boolean } = $props();
@@ -18,9 +18,9 @@
     resizing = true;
     const startRatio = uiStore.bottomPanelRatio;
     const container = (e.currentTarget as HTMLElement).parentElement;
-    const containerHeight = container?.clientHeight || window.innerHeight;
-    resizeCleanup = trackDrag(e, (_dx, dy) => {
-      const nextRatio = startRatio - dy / containerHeight;
+    const containerWidth = container?.clientWidth || window.innerWidth;
+    resizeCleanup = trackDrag(e, dx => {
+      const nextRatio = startRatio - dx / containerWidth;
       uiStore.bottomPanelRatio = Math.max(BOTTOM_PANEL_MIN_RATIO, Math.min(BOTTOM_PANEL_MAX_RATIO, nextRatio));
     }, {
       onEnd: () => {
@@ -32,7 +32,7 @@
 
   function handleResizeKey(e: KeyboardEvent) {
     const next = separatorKeyValue(e, {
-      value: uiStore.bottomPanelRatio, min: BOTTOM_PANEL_MIN_RATIO, max: BOTTOM_PANEL_MAX_RATIO, step: 0.05, increase: 'ArrowUp',
+      value: uiStore.bottomPanelRatio, min: BOTTOM_PANEL_MIN_RATIO, max: BOTTOM_PANEL_MAX_RATIO, step: 0.05, increase: 'ArrowLeft',
     });
     if (next !== null) uiStore.bottomPanelRatio = next;
   }
@@ -42,10 +42,10 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex -->
 <div
-  class="resize-handle-h"
+  class="resize-handle-v"
   role="separator"
   tabindex="0"
-  aria-orientation="horizontal"
+  aria-orientation="vertical"
   aria-label={t('details.resizePanel')}
   aria-valuenow={Math.round(uiStore.bottomPanelRatio * 100)}
   aria-valuemin={Math.round(BOTTOM_PANEL_MIN_RATIO * 100)}
@@ -57,9 +57,9 @@
 </div>
 
 <style>
-  .resize-handle-h {
-    height: 0.9rem;
-    cursor: ns-resize;
+  .resize-handle-v {
+    width: 0.9rem;
+    cursor: ew-resize;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -68,18 +68,18 @@
   }
 
   .resize-handle-line {
-    width: 4rem;
-    height: 0.3rem;
+    width: 0.3rem;
+    height: 4rem;
     border-radius: var(--radius-pill);
     background: var(--fill-strong);
-    transition: background var(--motion-hover), width var(--motion-hover);
+    transition: background var(--motion-hover), height var(--motion-hover);
   }
 
-  .resize-handle-h:focus-visible { outline: none; }
+  .resize-handle-v:focus-visible { outline: none; }
 
-  .resize-handle-h:focus-visible .resize-handle-line,
-  .resize-handle-h:hover .resize-handle-line {
+  .resize-handle-v:focus-visible .resize-handle-line,
+  .resize-handle-v:hover .resize-handle-line {
     background: var(--vscode-focusBorder, #007fd4);
-    width: 7.2rem;
+    height: 7.2rem;
   }
 </style>

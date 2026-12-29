@@ -8,10 +8,10 @@ describe('compareRequest', () => {
     expect(compareRequest(['c'], order)).toBeNull();
   });
 
-  it('compares two commits older..newer, whatever order they were picked in', () => {
+  it('asks for the union of two commits, whatever order they were picked in', () => {
     expect(compareRequest(['b', 'd'], order)).toEqual({
-      key: 'd,b', ref1: 'b', ref2: 'd',
-      message: { type: 'compareCommits', payload: { ref1: 'b', ref2: 'd' } },
+      key: 'd,b', ref1: 'b^', ref2: 'd',
+      message: { type: 'getMultiCommitFiles', payload: { hashes: ['d', 'b'] } },
     });
   });
 
@@ -23,7 +23,7 @@ describe('compareRequest', () => {
   });
 
   it('leaves out a selected commit the graph no longer shows instead of ordering it as the newest', () => {
-    expect(compareRequest(['gone', 'b', 'd'], order)).toMatchObject({ ref1: 'b', ref2: 'd' });
+    expect(compareRequest(['gone', 'b', 'd'], order)).toMatchObject({ ref1: 'b^', ref2: 'd' });
     expect(compareRequest(['gone', 'b'], order)).toBeNull();
   });
 });

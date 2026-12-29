@@ -210,9 +210,10 @@ class ModalStore {
   openCherryPick(commits: string[]) { this.cherryPick = { show: true, commits }; }
   closeCherryPick() { this.cherryPick = { show: false, commits: [] }; }
 
-  revert = $state({ show: false, hash: '' });
-  openRevert(hash: string) { this.revert = { show: true, hash }; }
-  closeRevert() { this.revert = { show: false, hash: '' }; }
+  /** Commits to revert, newest→oldest: one from the commit menu, or the multi-selection. */
+  revert = $state<{ show: boolean; commits: string[] }>({ show: false, commits: [] });
+  openRevert(commits: string[]) { this.revert = { show: true, commits }; }
+  closeRevert() { this.revert = { show: false, commits: [] }; }
 
   /** The shared fixup/squash/amend! modal; `message` prefills the amend! textarea. */
   autosquash = $state<{ show: boolean; hash: string; subject: string; message: string; mode: 'fixup' | 'squash' | 'amend' }>({ show: false, hash: '', subject: '', message: '', mode: 'fixup' });
@@ -275,7 +276,7 @@ class ModalStore {
       case 'rebase': this.openRebase(modal.onto); break;
       case 'reset': this.openReset(modal.hash); break;
       case 'cherryPick': this.openCherryPick(modal.commits); break;
-      case 'revert': this.openRevert(modal.hash); break;
+      case 'revert': this.openRevert([modal.hash]); break;
       case 'autosquash': this.openAutosquash({ hash: modal.hash, subject: modal.subject, message: modal.message, mode: modal.mode }); break;
     }
   }

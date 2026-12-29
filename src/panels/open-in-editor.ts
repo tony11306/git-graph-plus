@@ -6,6 +6,9 @@ import { t } from '../utils/l10n';
 import { toGitUri } from '../utils/git-uri';
 import type { PanelContext } from './handlers/context';
 
+/** One preview tab for them all, and the focus stays in the graph, to click through the files. */
+const DIFF_SHOW_OPTIONS = { preview: true, preserveFocus: true };
+
 /** What opening files and diffs in the editor needs from the panel. */
 export type EditorHost = Pick<PanelContext, 'gitService' | 'resolveRepoRelativePath' | 'abbrev' | 'post'>;
 
@@ -101,7 +104,7 @@ export async function openDiffInEditor(
     toGitDiffUri(host.gitService, fullPath, file, commitHash),
     host.abbrev(commitHash),
   ]);
-  await vscode.commands.executeCommand('vscode.diff', leftUri, rightUri, `${file} (${label})`);
+  await vscode.commands.executeCommand('vscode.diff', leftUri, rightUri, `${file} (${label})`, DIFF_SHOW_OPTIONS);
 }
 
 export async function openCompareDiffInEditor(host: EditorHost, file: string, ref1: string, ref2: string, oldPath?: string): Promise<void> {
@@ -118,7 +121,7 @@ export async function openCompareDiffInEditor(host: EditorHost, file: string, re
       workingTreeDiffUri(host.gitService, fullPath),
       host.abbrev(commitRef),
     ]);
-    await vscode.commands.executeCommand('vscode.diff', commitUri, workingUri, t('diffAgainstWorkingTree', file, label));
+    await vscode.commands.executeCommand('vscode.diff', commitUri, workingUri, t('diffAgainstWorkingTree', file, label), DIFF_SHOW_OPTIONS);
   } else {
     const [leftUri, rightUri, label1, label2] = await Promise.all([
       toGitDiffUri(host.gitService, left.fullPath, left.file, base),
@@ -126,6 +129,6 @@ export async function openCompareDiffInEditor(host: EditorHost, file: string, re
       host.abbrev(base),
       host.abbrev(ref2),
     ]);
-    await vscode.commands.executeCommand('vscode.diff', leftUri, rightUri, `${file} (${label1} ↔ ${label2})`);
+    await vscode.commands.executeCommand('vscode.diff', leftUri, rightUri, `${file} (${label1} ↔ ${label2})`, DIFF_SHOW_OPTIONS);
   }
 }

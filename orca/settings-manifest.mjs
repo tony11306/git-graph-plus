@@ -7,6 +7,9 @@ const MAX_SETTINGS = 64;
 
 const PREFIX = 'gitGraphPlus.';
 
+/** Orca has no bottom panel for the graph. */
+const VSCODE_ONLY = 'gitGraphPlus.location';
+
 /** Descriptions that explain VS Code's own ways. */
 const DESCRIPTIONS = {
   locale: 'UI language (auto = follow Orca\'s language).',
@@ -70,7 +73,7 @@ const plain = markdown => markdown
  */
 export function createSettings(pkg, nls) {
   const settings = pkg.contributes.configuration.flatMap(group => (
-    Object.entries(group.properties).sort(([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0))
+    Object.entries(group.properties).filter(([name]) => name !== VSCODE_ONLY).sort(([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0))
   )).map(([name, schema]) => {
     const key = name.slice(PREFIX.length);
     const isJson = schema.type === 'array' || schema.type === 'object';

@@ -1,12 +1,12 @@
 {
-  "name": "git-graph-plus",
-  "displayName": "Git Graph Plus",
-  "description": "A modern, full-featured Git GUI for VS Code",
+  "name": "git-graph-plus-custom",
+  "displayName": "Git Graph Plus (Custom)",
+  "description": "Personal fork of Git Graph Plus with a bottom-panel graph and click-to-open diffs",
   "version": "2.0.3",
-  "publisher": "the0807",
+  "publisher": "tony11306",
   "repository": {
     "type": "git",
-    "url": "https://github.com/the0807/git-graph-plus"
+    "url": "https://github.com/tony11306/git-graph-plus"
   },
   "license": "Apache-2.0",
   "icon": "resources/icon-marketplace.png",
@@ -297,7 +297,24 @@
         "category": "Git Graph+"
       }
     ],
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "gitGraphPlusPanel",
+          "title": "Git Graph+",
+          "icon": "resources/icon-dark.svg"
+        }
+      ]
+    },
     "views": {
+      "gitGraphPlusPanel": [
+        {
+          "type": "webview",
+          "id": "gitGraphPlus.panelGraph",
+          "name": "Git Graph+",
+          "when": "config.gitGraphPlus.location == 'panel' && workspaceFolderCount != 0"
+        }
+      ],
       "scm": [
         {
           "id": "gitGraphPlus.branches",
@@ -799,6 +816,20 @@
             "description": "%config.locale%",
             "order": 1
           },
+          "gitGraphPlus.location": {
+            "type": "string",
+            "enum": [
+              "panel",
+              "editor"
+            ],
+            "enumDescriptions": [
+              "%config.location.enum.panel%",
+              "%config.location.enum.editor%"
+            ],
+            "default": "panel",
+            "description": "%config.location%",
+            "order": 0
+          },
           "gitGraphPlus.autoRefresh": {
             "type": "boolean",
             "default": true,
@@ -1107,7 +1138,7 @@
               "%config.commitDetails.layout.enum.tabs%",
               "%config.commitDetails.layout.enum.combined%"
             ],
-            "default": "tabs",
+            "default": "combined",
             "markdownDescription": "%config.commitDetails.layout%",
             "order": 6
           },

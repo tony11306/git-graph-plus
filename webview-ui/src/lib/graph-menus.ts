@@ -20,6 +20,8 @@ export interface MultiSelectMenuContext {
   openSquash(chain: Commit[]): void;
   /** `commits` oldest first. */
   openCherryPick(commits: string[]): void;
+  /** `commits` newest first. */
+  openRevert(commits: string[]): void;
   /** Interactive rebase of the selected chain, on one of the branches that contain it. */
   startSelectionRebase(chain: Commit[], candidates: string[]): void;
 }
@@ -86,6 +88,17 @@ export function buildMultiSelectMenu(ctx: MultiSelectMenuContext): MenuItem[] {
         action: () => { ctx.openCherryPick(orderedOldestFirst); },
       });
     }
+  }
+  // Only what is in HEAD's history can be undone there. Newest first (the
+  // display order), so each revert applies on top of the one before it.
+  const toRevert = ctx.displayCommits
+    .filter(c => c.hash !== UNCOMMITTED_HASH && selected.has(c.hash))
+    .map(c => c.hash);
+  if (toRevert.length > 0 && toRevert.every(h => ctx.currentBranchCommits.has(h))) {
+    items.push({
+      label: t('graph.revertCommits', { count: String(toRevert.length) }),
+      action: () => { ctx.openRevert(toRevert); },
+    });
   }
   items.push(MENU_SEPARATOR);
   items.push({

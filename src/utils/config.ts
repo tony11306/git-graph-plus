@@ -27,6 +27,11 @@ export function readTimeoutMs(): number {
     : 60000;
 }
 
+/** `gitGraphPlus.location`: where the graph opens, a view in the bottom panel (the default) or an editor tab. */
+export function readGraphLocation(): 'panel' | 'editor' {
+  return cfg().get<string>('location', 'panel') === 'editor' ? 'editor' : 'panel';
+}
+
 /** Default number of commits loaded on the first graph render / refresh. */
 const DEFAULT_INITIAL_COMMIT_COUNT = 200;
 /** Default for `gitGraphPlus.autoLoadHistory`: on, so scrolling loads history. */
@@ -69,11 +74,11 @@ export function readCommitDetailsDefaultTab(): CommitDetailsTab {
  * Reads `gitGraphPlus.commitDetails.layout` (#135): `'tabs'` splits a commit's
  * details and changes into two tabs; `'combined'` shows the details beside the
  * changed files and opens a file's diff in the editor. Anything but
- * `'combined'` falls back to the default, `'tabs'`.
+ * `'tabs'` falls back to the default, `'combined'`.
  */
 export function readCommitDetailsLayout(): CommitDetailsLayout {
-  const raw = cfg().get<string>('commitDetails.layout', 'tabs');
-  return raw === 'combined' ? 'combined' : 'tabs';
+  const raw = cfg().get<string>('commitDetails.layout', 'combined');
+  return raw === 'tabs' ? 'tabs' : 'combined';
 }
 
 /** gitGraphPlus.doubleClickCheckout.*: which graph double-clicks check out (both default on, #134). */

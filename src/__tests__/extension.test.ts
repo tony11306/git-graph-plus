@@ -12,6 +12,7 @@ const H = vi.hoisted(() => ({
   gitPathConfig: null as string | string[] | null,
   gitAvailable: true,
   prefetches: 0,
+  location: 'editor',
   serializer: null as null | { deserializeWebviewPanel(panel: unknown, state: unknown): Promise<void> },
   watcherOnChange: null as null | (() => void),
   sidebarRefreshes: 0,
@@ -23,6 +24,7 @@ vi.mock('vscode', () => ({
     getConfiguration: (section?: string) => ({
       get: (key: string, def?: unknown) => {
         if (section === 'git' && key === 'path') return H.gitPathConfig;
+        if (key === 'location') return H.location;
         return def;
       },
     }),
@@ -38,6 +40,7 @@ vi.mock('vscode', () => ({
     showErrorMessage: vi.fn(),
     onDidChangeActiveTextEditor: () => ({ dispose() {} }),
     activeTextEditor: undefined,
+    registerWebviewViewProvider: () => ({ dispose() {} }),
     registerWebviewPanelSerializer: (_type: string, s: NonNullable<typeof H.serializer>) => { H.serializer = s; return { dispose() {} }; },
   },
   commands: {
@@ -95,6 +98,7 @@ beforeEach(() => {
   H.gitPathConfig = null;
   H.gitAvailable = true;
   H.serializer = null;
+  H.location = 'editor';
   vi.mocked(existsSync).mockReturnValue(true);
   vi.mocked(vscode.window.showWarningMessage).mockReset();
 });
@@ -326,6 +330,15 @@ describe('graph tab restore (webview panel serializer)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('closes a restored graph tab once the graph is in the bottom panel', async () => {
+    H.workspaceFolders = [{ uri: { fsPath: '/repo' } }];
+    H.location = 'panel';
+    activate(makeContext());
+    const panel = { dispose: vi.fn() };
+    await H.serializer!.deserializeWebviewPanel(panel, undefined);
+    expect(panel.dispose).toHaveBeenCalled();
   });
 
   it('closes a restored graph tab when git is missing', async () => {

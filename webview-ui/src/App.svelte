@@ -201,20 +201,23 @@
           }}
         />
       {/if}
-      {#if !(uiStore.commitDetailFullscreen && detailPanelOpen)}
-        <!-- Its copy stays behind the details panel until that has grown over it. -->
-        <div class="graph-area motion-under" out:leaveCopy>
-          <CommitGraph searchMatchedHashes={searchMatchedHashes ?? fileHistoryStore.matched} {searchNavigateHash} revealRequest={uiStore.revealRequest} headJumpNonce={headJumpNonce} onHeadOffscreenChange={(v) => headOffscreen = v} bisectActive={messages.bisect !== null} bisectCulpritHash={messages.bisect?.phase === 'found' ? messages.bisect.culprit : null} remoteFilter={filters.remotes} onLoadMore={filters.request} />
-        </div>
-      {/if}
-      {#if detailPanelOpen}
-        {#if !uiStore.commitDetailFullscreen}
-          <DetailsResizeHandle bind:resizing />
+      <!-- Side by side, so both stay usable in a short bottom panel. -->
+      <div class="graph-split">
+        {#if !(uiStore.commitDetailFullscreen && detailPanelOpen)}
+          <!-- Its copy stays behind the details panel until that has grown over it. -->
+          <div class="graph-area motion-under" out:leaveCopy>
+            <CommitGraph searchMatchedHashes={searchMatchedHashes ?? fileHistoryStore.matched} {searchNavigateHash} revealRequest={uiStore.revealRequest} headJumpNonce={headJumpNonce} onHeadOffscreenChange={(v) => headOffscreen = v} bisectActive={messages.bisect !== null} bisectCulpritHash={messages.bisect?.phase === 'found' ? messages.bisect.culprit : null} remoteFilter={filters.remotes} onLoadMore={filters.request} />
+          </div>
         {/if}
-        <div class="bottom-area" bind:this={bottomArea} class:fullscreen={uiStore.commitDetailFullscreen} style={uiStore.commitDetailFullscreen ? '' : `height: ${uiStore.bottomPanelRatio * 100}%;`}>
-          <BottomPanel />
-        </div>
-      {/if}
+        {#if detailPanelOpen}
+          {#if !uiStore.commitDetailFullscreen}
+            <DetailsResizeHandle bind:resizing />
+          {/if}
+          <div class="bottom-area" bind:this={bottomArea} class:fullscreen={uiStore.commitDetailFullscreen} style={uiStore.commitDetailFullscreen ? '' : `width: ${uiStore.bottomPanelRatio * 100}%;`}>
+            <BottomPanel />
+          </div>
+        {/if}
+      </div>
     {:else if uiStore.viewMode === 'pipelines'}
       <div class="pipelines-container">
         <PipelinesView />
@@ -243,7 +246,7 @@
   }
 
   .app-container.resizing {
-    cursor: ns-resize;
+    cursor: ew-resize;
     user-select: none;
   }
 
@@ -255,9 +258,16 @@
     overflow: hidden;
   }
 
+  .graph-split {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .graph-area {
     flex: 1;
-    min-height: 0;
+    min-width: 0;
     overflow: hidden;
   }
 
@@ -271,11 +281,11 @@
     position: relative;
     overflow: hidden;
     flex-shrink: 0;
-    border-top: 1px solid var(--border-color);
+    border-left: 1px solid var(--border-color);
   }
 
   .bottom-area.fullscreen {
     flex: 1;
-    border-top: none;
+    border-left: none;
   }
 </style>

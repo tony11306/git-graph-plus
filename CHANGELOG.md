@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.3-custom.1 (fork, 2026-12-29)
+
+Based on upstream 2.0.3, with this fork's changes made again on top of it.
+
+### New Features
+- **Graph in the Bottom Panel** - Git Graph+ opens as a tab in the bottom panel, next to Terminal and Problems. `gitGraphPlus.location` (`panel` / `editor`) switches back to the editor tab.
+- **Side-by-Side Layout** - Commit details sit to the right of the graph instead of below it. Drag the divider to resize.
+- **Revert Multiple Commits** - Right-click a multi-commit selection on the current branch and choose **Revert N commits**. They are reverted newest first, merge commits included.
+
+### Improvements
+- **Click to Open Diffs** - `gitGraphPlus.commitDetails.layout` is `combined` by default, and also applies to comparisons: a click opens a file's diff in the editor's preview tab and keeps the focus in the graph. Set it to `tabs` for upstream's built-in diff viewer.
+- **Combined Changes for Two Commits** - Selecting two commits shows their combined changes, the same as selecting three or more.
+
 ## 2.0.3 (2026-12-28)
 
 ### Performance

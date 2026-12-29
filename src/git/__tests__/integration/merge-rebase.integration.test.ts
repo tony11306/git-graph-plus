@@ -493,6 +493,34 @@ describe('GitService integration — merge / rebase / cherry-pick / revert', () 
       expect(subject).toMatch(/Revert/i);
     });
 
+    it('reverts several commits newest first, one revert commit each', async () => {
+      commit(repo.path, 'init', { 'a.txt': 'one\n' });
+      const c2 = commit(repo.path, 'second', { 'a.txt': 'two\n' });
+      const c3 = commit(repo.path, 'third', { 'a.txt': 'three\n' });
+
+      await svc.revert([c3, c2]);
+
+      expect(readFileSync(join(repo.path, 'a.txt'), 'utf-8')).toBe('one\n');
+      const subjects = runGit(repo.path, ['log', '-2', '--format=%s']).trim().split('\n');
+      expect(subjects).toEqual(['Revert "second"', 'Revert "third"']);
+    });
+
+    it('reverts a merge commit together with an ordinary one', async () => {
+      commit(repo.path, 'init', { 'a.txt': 'one\n' });
+      const main = runGit(repo.path, ['branch', '--show-current']).trim();
+      runGit(repo.path, ['checkout', '-q', '-b', 'topic']);
+      commit(repo.path, 'topic', { 't.txt': 't\n' });
+      runGit(repo.path, ['checkout', '-q', main]);
+      runGit(repo.path, ['merge', '-q', '--no-ff', '-m', 'merge topic', 'topic']);
+      const merge = head(repo.path);
+      const last = commit(repo.path, 'last', { 'a.txt': 'two\n' });
+
+      await svc.revert([last, merge]);
+
+      expect(readFileSync(join(repo.path, 'a.txt'), 'utf-8')).toBe('one\n');
+      expect(existsSync(join(repo.path, 't.txt'))).toBe(false);
+    });
+
     it('with noCommit stages the inverse without committing', async () => {
       commit(repo.path, 'init', { 'a.txt': 'one\n' });
       const target = commit(repo.path, 'second', { 'a.txt': 'two\n' });

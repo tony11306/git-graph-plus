@@ -5,6 +5,7 @@ import { setHostActions } from './host/host-actions';
 import { vscodeHostActions } from './host/vscode-host-actions';
 import { setGitBinaryPath, isGitAvailable } from './git/git-binary';
 import { MainPanel } from './panels/MainPanel';
+import { registerGraphView } from './panels/graph-view';
 import { FileWatcher } from './services/file-watcher';
 import { StatusBarManager } from './views/status-bar';
 import { Sidebar } from './views/sidebar';
@@ -15,7 +16,7 @@ import { getBuiltinGitApi } from './services/vscode-git-bridge';
 import { createGitService, setBuiltinGitEnv } from './services/git-service-factory';
 import { pathBelow, samePath } from './utils/path';
 import { canonicalFsPath } from './utils/fs-path';
-import { readTimeoutMs, readAutoRefresh } from './utils/config';
+import { readTimeoutMs, readAutoRefresh, readGraphLocation } from './utils/config';
 import { initL10n, t } from './utils/l10n';
 import { runInBackground } from './utils/background';
 import { logWarning, setLogSink } from './utils/log';
@@ -214,18 +215,28 @@ export function activate(context: vscode.ExtensionContext) {
     }
   }).catch((err) => { logWarning('repo discovery failed', err); });
 
+  // Repo discovery has settled which repo to show, and git can run. Only
+  // without git on hand it waits for the built-in extension, which takes
+  // seconds to start after a reload; its env reaches the panel once it has.
+  const graphReady = async (): Promise<boolean> => {
+    await repoDiscovered;
+    if (await isGitAvailable()) return true;
+    await gitPathResolved;
+    return isGitAvailable();
+  };
+
+  // The graph as a tab of the bottom panel (gitGraphPlus.location).
+  context.subscriptions.push(
+    registerGraphView(graphReady, host => MainPanel.showInView(host, context.extensionUri, activeRepoPath), t('gitNotFound')),
+  );
+
   // Restore the graph tab VS Code kept open across a window reload, once repo
   // discovery has settled which repo it should show.
   context.subscriptions.push(
     vscode.window.registerWebviewPanelSerializer(MainPanel.panelViewType, {
       async deserializeWebviewPanel(panel: vscode.WebviewPanel) {
-        await repoDiscovered;
-        // Only without git on hand: after a reload the built-in extension takes
-        // seconds to start. Its env reaches the panel once it has.
-        if (!(await isGitAvailable())) {
-          await gitPathResolved;
-          if (!(await isGitAvailable())) { panel.dispose(); return; }
-        }
+        // The graph has moved to the bottom panel since.
+        if (readGraphLocation() === 'panel' || !(await graphReady())) { panel.dispose(); return; }
         MainPanel.revive(panel, context.extensionUri, activeRepoPath);
       },
     }),

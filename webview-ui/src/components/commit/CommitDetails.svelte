@@ -40,7 +40,7 @@
   /** The files as listed: those of the commit before until this one's are read. */
   const listed = heldValue(() => (changes.loaded ? changes.files : null));
   const tree = new FileTreeState(() => listed.current ?? []);
-  const selection = new CommitFileSelection({ multiple: () => !!commit, order: () => tree.shownFiles(), opensInEditor: () => combined, open: openFileDiff });
+  const selection = new CommitFileSelection({ multiple: () => !!commit, order: () => tree.shownFiles(), opensInEditor: () => diffsInEditor, open: openFileDiff });
   const preview = new CommitPreview();
 
   /** The open context menu; `row` is the file or folder it is about. */
@@ -65,13 +65,14 @@
   let activeTab = $state<CommitDetailsTab>(commit && stashIndex === null ? uiStore.commitDetailsDefaultTab : 'changes');
   // gitGraphPlus.commitDetails.layout 'combined' (#135): a commit's details sit
   // beside its files with no tabs, and a click opens the file's diff in the
-  // editor. A comparison has no details to show, so it keeps the tabbed view.
-  const combined = $derived(uiStore.commitDetailsLayout === 'combined' && !!commit && !(uiStore.commitDetailFullscreen && uiStore.fullscreenForDiff));
+  // editor. A comparison has no details to show: just the files.
+  const diffsInEditor = $derived(uiStore.commitDetailsLayout === 'combined' && !(uiStore.commitDetailFullscreen && uiStore.fullscreenForDiff));
+  const combined = $derived(diffsInEditor && !!commit);
 
   const selectedDiff = $derived(changes.diffOf(selection.current));
   const selectedSections = $derived(changes.sectionsOf(selection.current));
   // The combined layout shows no diff to wait for.
-  const waitingFor = $derived(selection.current && !combined ? changes.waitingFor(selection.current) : null);
+  const waitingFor = $derived(selection.current && !diffsInEditor ? changes.waitingFor(selection.current) : null);
 
   onMount(() => onHostMessage(msg => {
     if (msg.type === 'commitData') preview.receive(msg.payload.commit);
@@ -168,9 +169,9 @@
   });
 
   // Fetch the opened file's diff. The combined layout has none to fill.
-  $effect(() => { if (selection.current && !combined) changes.requestDiff(selection.current); });
-  $effect(() => { if (selection.current) changes.requestCompareDiff(selection.current); });
-  $effect(() => { if (selection.current) changes.requestSections(selection.current); });
+  $effect(() => { if (selection.current && !diffsInEditor) changes.requestDiff(selection.current); });
+  $effect(() => { if (selection.current && !diffsInEditor) changes.requestCompareDiff(selection.current); });
+  $effect(() => { if (selection.current && !diffsInEditor) changes.requestSections(selection.current); });
 
   // Mirror the local file selection into the store so the global Esc handler can
   // tell whether a file is selected. Cleared on unmount so a closed panel never
@@ -281,7 +282,7 @@
     {tree}
     {selection}
     width={filesPanelWidth}
-    {combined}
+    combined={diffsInEditor}
     canSelectFolders={!!commit}
     menuRow={menu?.row ?? null}
     onOpenDiff={openFileDiff}
@@ -308,7 +309,7 @@
     {/if}
     <div class="tabs-actions">
       <button class="tab-action-btn icon-btn" aria-label={uiStore.commitDetailFullscreen ? t('details.restore') : t('details.fullscreen')} use:tooltip={uiStore.commitDetailFullscreen ? t('details.restore') : t('details.fullscreen')} onclick={() => { uiStore.commitDetailFullscreen = !uiStore.commitDetailFullscreen; uiStore.fullscreenForDiff = false; }}>
-        <i class="codicon {uiStore.commitDetailFullscreen ? 'codicon-chevron-down' : 'codicon-chevron-up'}"></i>
+        <i class="codicon {uiStore.commitDetailFullscreen ? 'codicon-chevron-right' : 'codicon-chevron-left'}"></i>
       </button>
       <button class="tab-action-btn icon-btn" aria-label={t('common.close')} use:tooltip={t('common.close')} onclick={() => { if (!uiStore.multiSelectArmed) { uiStore.selectCommit(null); } uiStore.showBottomPanel = false; uiStore.commitDetailFullscreen = false; }}>
         <i class="codicon codicon-close"></i>
@@ -335,7 +336,7 @@
 
   <!-- Changes tab -->
   {:else if activeTab === 'changes'}
-    <div class="changes-tab-content motion-content">
+    <div class="changes-tab-content motion-content" class:files-only={diffsInEditor}>
       {@render filesPanel()}
       <ColumnResizeHandle bind:width={filesPanelWidth} {...FILES_PANEL_WIDTH} column="left" label={t('details.resizeFiles')} />
 
@@ -403,6 +404,7 @@
     flex-direction: column;
     overflow: hidden;
     font-size: var(--text-base);
+    container-type: inline-size;
   }
 
   /* ── Top tabs ── */
@@ -452,6 +454,26 @@
 
   .combined-info {
     min-width: 0;
+  }
+
+  /* No diff beside them. The width is set on the element. */
+  .files-only > :global(:not(.files-panel)) { display: none; }
+  .files-only > :global(.files-panel) {
+    width: 100% !important;
+    max-width: none;
+  }
+
+  /* Too narrow for the details beside the files. */
+  @container (max-width: 50rem) {
+    .combined-content { flex-direction: column; }
+    .combined-info { min-height: 0; border-bottom: 1px solid var(--border-color); }
+    .combined-content > :global(.resize-handle) { display: none; }
+    .combined-content > :global(.files-panel) {
+      flex: 1;
+      width: 100% !important;
+      max-width: none;
+      min-height: 0;
+    }
   }
 
   .sections-pane { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; }

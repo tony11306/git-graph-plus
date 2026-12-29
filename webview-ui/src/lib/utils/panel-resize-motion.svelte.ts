@@ -3,7 +3,7 @@ import { motionOff } from '../motion.svelte';
 
 const EASING = 'cubic-bezier(0.33, 1, 0.68, 1)';
 
-/** The details panel grows to the full view and shrinks back, from its bottom
+/** The details panel grows to the full view and shrinks back, from its right
  *  edge. Call it while the component around the panel is set up, so that the
  *  old size is read before the page changes. */
 export function followFullscreen(panel: () => HTMLElement | undefined, fullscreen: () => boolean): void {
@@ -20,12 +20,12 @@ export function followFullscreen(panel: () => HTMLElement | undefined, fullscree
     before = undefined;
     if (!el || !from || untrack(motionOff)) return;
     const to = el.getBoundingClientRect();
-    const top = from.top - to.top;
+    const left = from.left - to.left;
     // Shrinking, it lies over the graph, whose room is already as it will be.
     // Growing, it fills what the margin leaves.
-    const size = (height: number) => (top < 0 ? { height: `${height}px` } : {});
+    const size = (width: number) => (left < 0 ? { width: `${width}px` } : {});
     el.animate(
-      [{ marginTop: `${top}px`, zIndex: 20, ...size(from.height) }, { marginTop: '0px', zIndex: 20, ...size(to.height) }],
+      [{ marginLeft: `${left}px`, zIndex: 20, ...size(from.width) }, { marginLeft: '0px', zIndex: 20, ...size(to.width) }],
       { duration: 200, easing: EASING },
     );
   });

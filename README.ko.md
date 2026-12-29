@@ -11,6 +11,16 @@
 
 [English](README.md)
 
+> [!Note]
+> **이 저장소는 [the0807/git-graph-plus](https://github.com/the0807/git-graph-plus)를 수정한 포크입니다.** 원본과의 차이점:
+> - 그래프가 하단 패널에서 터미널, 문제 탭 옆의 탭으로 열립니다 (`gitGraphPlus.location`)
+> - 커밋 상세가 그래프 아래가 아닌 오른쪽에 표시됩니다
+> - 변경 파일을 클릭하면 VS Code diff 편집기에서 diff가 열립니다 (`gitGraphPlus.commitDetails.layout`)
+> - 커밋 두 개를 선택해도 세 개 이상 선택할 때처럼 합쳐진 변경사항을 표시합니다
+> - 여러 커밋을 선택해 한 번에 revert 할 수 있습니다 (다중 선택 우클릭)
+>
+> 자세한 내용은 [CHANGELOG.md](CHANGELOG.md)의 `-custom` 항목을 참고하세요.
+
 VS Code와 [Orca](https://github.com/stablyai/orca)를 위한 모던 Git GUI. 커밋 히스토리를 시각화하고, 브랜치를 관리하고, 고급 Git 작업까지 에디터를 벗어나지 않고 수행할 수 있습니다.
 
 > 스테이징, 커밋, 인라인 블레임은 VS Code나 Orca의 내장 소스 제어를 사용합니다. Git Graph+는 그 외 모든 것에 집중합니다.
@@ -287,7 +297,8 @@ VS Code와 [Orca](https://github.com/stablyai/orca)를 위한 모던 Git GUI. �
 | `gitGraphPlus.showReflogCommits`       | `false`       | reflog에만 남은 커밋(rebase 전 원본 등)도 흐리게 표시, 그래프 검색바에서도 전환 가능 |
 | `gitGraphPlus.autoWriteCommitGraph`    | `true`        | 저장소의 commit-graph 색인(`git gc`가 만드는 파일)을 백그라운드에서 생성/갱신해 큰 히스토리를 약 10배 빠르게 로딩, Git 2.37.2 이상, shallow clone과 비활성화한 저장소는 제외 |
 | `gitGraphPlus.commitDetails.defaultTab` | `commit`     | 커밋 상세 패널을 열 때 처음 보여줄 탭. 다른 커밋을 선택하면 보던 탭 유지 (`commit`, `changes`) |
-| `gitGraphPlus.commitDetails.layout`    | `tabs`       | 커밋 상세 레이아웃: `tabs`, 또는 상세 정보와 변경 파일을 나란히 보여주고 클릭하면 에디터에서 diff를 여는 `combined` |
+| `gitGraphPlus.commitDetails.layout`    | `combined`    | 커밋 상세 레이아웃: `tabs`, 또는 상세 정보와 변경 파일을 나란히 보여주고 클릭하면 에디터에서 diff를 여는 `combined` |
+| `gitGraphPlus.location`                | `panel`       | 그래프를 여는 위치: `panel` (하단 패널의 탭) 또는 `editor` (에디터 탭) |
 | `gitGraphPlus.locale`                  | `auto`        | UI 언어 (`auto`, `en`, `ko`, `zh-cn`). commit, merge 같은 Git 용어는 번역하지 않음 |
 | `gitGraphPlus.graphSortOrder`          | `topological` | 커밋 정렬 순서 (`topological`, `date`, `author-date`) |
 | `gitGraphPlus.graphStyle`              | `rounded`     | 그래프 선 스타일 (`rounded` 곡선, `angular` 직각 꺾임) |

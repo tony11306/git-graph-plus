@@ -11,8 +11,7 @@ export interface CompareRequest {
 
 /**
  * The compare request for `selected` (2+ hashes), ordered as the graph shows
- * them. Two commits compare directly (older..newer); more show the union of
- * their changes, from the oldest one's parent to the newest.
+ * them: the union of their changes, from the oldest one's parent to the newest.
  */
 export function compareRequest(selected: readonly string[], displayOrder: readonly { hash: string }[]): CompareRequest | null {
   const idx = new Map(displayOrder.map((c, i) => [c.hash, i]));
@@ -24,8 +23,5 @@ export function compareRequest(selected: readonly string[], displayOrder: readon
   const key = ordered.join(',');
   const newest = ordered[0];
   const oldest = ordered[ordered.length - 1];
-  if (ordered.length === 2) {
-    return { key, ref1: oldest, ref2: newest, message: { type: 'compareCommits', payload: { ref1: oldest, ref2: newest } } };
-  }
   return { key, ref1: `${oldest}^`, ref2: newest, message: { type: 'getMultiCommitFiles', payload: { hashes: ordered } } };
 }

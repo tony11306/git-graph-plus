@@ -368,6 +368,26 @@ describe('CommitDetails — a file diff the host asks for', () => {
       { type: 'getFileDiff', payload: { hash: 'h1', file: 'a.ts', oldPath: undefined } }));
   });
 
+  it('shows a comparison in the combined layout as files that open in the editor', async () => {
+    uiStore.commitDetailsLayout = 'combined';
+    uiStore.comparing = true;
+    uiStore.compareRef1 = 'a^';
+    uiStore.compareRef2 = 'b';
+    const { container } = render(CommitDetails, {});
+    await tick();
+    window.dispatchEvent(new MessageEvent('message', { data: { type: 'multiCommitFilesData', payload: { files: [{ path: 'a.ts', status: 'M' }] } } }));
+    const row = await waitFor(() => {
+      const el = container.querySelector<HTMLElement>('.file-item');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    globalThis.__postedMessages = [];
+    await fireEvent.click(row, { detail: 1 });
+    expect(container.querySelector('.files-only')).not.toBeNull();
+    expect(globalThis.__postedMessages.map(m => (m.data as { type: string }).type)).toEqual(['openDiff']);
+    uiStore.comparing = false;
+  });
+
   it('keeps the combined layout for a full screen the user asked for', async () => {
     uiStore.commitDetailsLayout = 'combined';
     const { container } = render(CommitDetails, { commit: commit({ hash: 'h1' }) });

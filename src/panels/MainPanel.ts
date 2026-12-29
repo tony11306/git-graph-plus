@@ -4,7 +4,7 @@ import { GitService } from '../git/git-service';
 import { configReactions } from './config-reactions';
 import type { RefreshOptions, RefreshScope } from './refresh-queue';
 import { samePath } from '../utils/path';
-import { readTimeoutMs, readDiffEncoding, readAutoWriteCommitGraph, readAutoRefresh, readBranchColorsSetting } from '../utils/config';
+import { readTimeoutMs, readDiffEncoding, readAutoWriteCommitGraph, readAutoRefresh, readBranchColorsSetting, readGraphLocation } from '../utils/config';
 import type { BranchData, RepoChange, SavedUiPrefs } from '../git/types';
 import { compileBranchColorRules, makeBranchColorResolver } from '../git/branch-color-resolver';
 import { createGitService } from '../services/git-service-factory';
@@ -35,6 +35,12 @@ import { HOST_FEATURES, WEBVIEW_SETTINGS, changedWebviewSettings } from './webvi
 import { runInBackground } from '../utils/background';
 import { hostActions } from '../host/host-actions';
 
+/** What MainPanel needs of what holds its webview: an editor tab, or a view in
+ *  the bottom panel (graph-view.ts). */
+export type GraphHost = Pick<vscode.WebviewPanel,
+  'webview' | 'visible' | 'viewColumn' | 'onDidDispose' | 'reveal' | 'dispose'
+> & { onDidChangeViewState(listener: () => void): vscode.Disposable };
+
 /** Which panel serves a request from outside the panels (the sidebar). */
 export interface PanelHost {
   /** The open panel to use for a repository; it may still show another. */
@@ -59,10 +65,12 @@ export class MainPanel {
   private static readonly waiting = new WaitingRequests();
   private readonly requests: PanelRequests;
   private static readonly viewType = 'gitGraphPlus';
+  /** The bottom panel's view (package.json `contributes.views`). */
+  public static readonly graphViewId = 'gitGraphPlus.panelGraph';
   /** What the last `currentPanel` left for the next one. */
   private static savedGraph: SavedGraph = { simplify: false, collapsedMerges: [] };
 
-  readonly panel: vscode.WebviewPanel;
+  readonly panel: GraphHost;
   repoPath: string;
   gitService: GitService;
   private repoWatcher: RepoWatcher;
@@ -171,7 +179,7 @@ export class MainPanel {
   }
 
   private constructor(
-    panel: vscode.WebviewPanel,
+    panel: GraphHost,
     extensionUri: vscode.Uri,
     repoPath: string
   ) {
@@ -271,6 +279,13 @@ export class MainPanel {
       return;
     }
 
+    if (readGraphLocation() === 'panel') {
+      // Showing the view makes VS Code resolve it, which calls showInView.
+      MainPanel.viewRepoPath = repoPath;
+      void vscode.commands.executeCommand(`${MainPanel.graphViewId}.focus`);
+      return;
+    }
+
     // Open in the active editor group, like any other editor.
     const panel = vscode.window.createWebviewPanel(
       MainPanel.viewType,
@@ -306,6 +321,19 @@ export class MainPanel {
       localResourceRoots: baseResourceRoots(extensionUri),
     };
     MainPanel.currentPanel = MainPanel.openPanel(panel, extensionUri, repoPath);
+  }
+
+  /** The repository `createOrShow` opened the bottom panel's view for. */
+  private static viewRepoPath: string | undefined;
+
+  /** Show the graph in the bottom panel's view, for the repository it was
+   *  opened for, or `repoPath` when the user opened the view themselves. */
+  public static showInView(host: GraphHost, extensionUri: vscode.Uri, repoPath: string): void {
+    // The editor tab of before `gitGraphPlus.location` changed.
+    MainPanel.currentPanel?.dispose();
+    host.webview.options = { enableScripts: true, localResourceRoots: baseResourceRoots(extensionUri) };
+    MainPanel.currentPanel = new MainPanel(host, extensionUri, MainPanel.viewRepoPath ?? repoPath);
+    MainPanel.viewRepoPath = undefined;
   }
 
   /** Show a repository in `panel`, apart from `currentPanel` and the view

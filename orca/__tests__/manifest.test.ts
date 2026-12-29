@@ -11,7 +11,7 @@ describe('createManifest', () => {
 
   it('takes version, license and repository from package.json', () => {
     expect(createManifest({ ...pkg, version: '9.8.7', license: 'MIT' }, nls)).toMatchObject({
-      version: '9.8.7', license: 'MIT', repository: 'https://github.com/the0807/git-graph-plus',
+      version: '9.8.7', license: 'MIT', repository: 'https://github.com/tony11306/git-graph-plus',
     });
   });
 

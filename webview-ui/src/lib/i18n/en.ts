@@ -239,6 +239,7 @@ export const en = {
   // Multi-select (squash / cherry-pick selected commits)
   'graph.squashCommits': 'Squash {count} commits',
   'graph.cherryPickCommits': 'Cherry-pick {count} commits',
+  'graph.revertCommits': 'Revert {count} commits',
   'graph.interactiveRebaseSelection': 'Interactive Rebase {count} commits',
   'rebaseTarget.title': 'Checkout',
   'rebaseTarget.desc': 'These commits are not on the current branch, so you must check out that branch before the rebase.',
@@ -443,6 +444,7 @@ export const en = {
   'revert.title': 'Revert Commit',
   'revert.commits': 'Commit to revert',
   'revert.desc': 'Create a new commit that undoes the changes of the selected commit.',
+  'revert.descMultiple': 'Create new commits that undo the changes of the selected commits, newest first.',
   'revert.noCommit': 'Apply changes without committing',
   'revert.pushAfter': 'Push the branch after reverting',
   'revert.checkingConflicts': 'Checking for revert conflicts',

@@ -56,8 +56,8 @@ describe('MainPanel construction', () => {
     expect(postedOfType('setCommitDetailsDefaultTab').at(-1)?.payload).toEqual({ tab: 'commit' });
   });
 
-  it('posts the commit details layout on init (default tabs)', () => {
-    expect(postedOfType('setCommitDetailsLayout').at(-1)?.payload).toEqual({ layout: 'tabs' });
+  it('posts the commit details layout on init (default combined)', () => {
+    expect(postedOfType('setCommitDetailsLayout').at(-1)?.payload).toEqual({ layout: 'combined' });
   });
 
   // Messages posted while the webview script is still loading are dropped, so

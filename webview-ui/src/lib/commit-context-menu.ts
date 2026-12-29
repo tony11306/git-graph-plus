@@ -98,6 +98,7 @@ export function commitContextMenu(commit: Commit, ctx: CommitContext): MenuItem[
         modalStore.openSquash(chain, hasPushedCommits);
       },
       openCherryPick: commits => { modalStore.openCherryPick(commits); },
+      openRevert: commits => { modalStore.openRevert(commits); },
       startSelectionRebase: (chain, candidates) => startSelectionRebase(chain, candidates, ctx.dropOutline),
     });
   }
